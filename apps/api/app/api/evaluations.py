@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -18,6 +20,7 @@ def post_run_evaluation(
 ) -> EvaluationRead:
     del principal
     try:
-        return run_evaluation(session, payload.business_id, payload.reference_time)
+        moment = payload.reference_time or datetime.now(timezone.utc)
+        return run_evaluation(session, payload.business_id, moment)
     except NotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

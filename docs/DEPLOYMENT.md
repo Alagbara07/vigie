@@ -99,7 +99,7 @@ python -m app.jobs.renew_microsoft_subscriptions
 
 That cron needs `DATABASE_URL`, `API_PUBLIC_URL`, `CREDENTIAL_ENCRYPTION_KEY`, and the `MICROSOFT_*` variables. It does not inherit them from the web service.
 
-Signals are opened by the existing evaluators. Mail ingest runs them at the message time. A separate hourly job runs them at the current time so a commitment becomes overdue and an unanswered request crosses its threshold without waiting for another email:
+Signals are opened by the existing evaluators. Mail ingest runs them at the message time. Opening the Command Center evaluates that business at the server's current time, so a missed commitment or a waiting request appears even when no scheduler is running. A separate hourly job does the same for every business:
 
 ```bash
 python -m app.jobs.evaluate_signals

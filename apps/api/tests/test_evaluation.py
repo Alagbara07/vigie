@@ -409,6 +409,39 @@ def test_evaluation_and_signal_endpoints(api_client: TestClient) -> None:
     assert missing.status_code == 404
 
 
+def test_evaluation_without_a_reference_time_uses_the_server_clock(api_client: TestClient) -> None:
+    business = api_client.post("/api/businesses", json={"name": "Clock Shop", "slug": "clock-shop"}).json()
+    customer = api_client.post(
+        f"/api/businesses/{business['id']}/customers",
+        json={"name": "Amaka Bello", "contact_identifier": "2348013333333"},
+    ).json()
+    conversation = api_client.post(
+        f"/api/businesses/{business['id']}/conversations",
+        json={"customer_id": customer["id"], "channel": "simulated"},
+    ).json()
+    message = api_client.post(
+        f"/api/businesses/{business['id']}/conversations/{conversation['id']}/messages",
+        json={
+            "sender_type": "customer",
+            "direction": "inbound",
+            "content": PAYMENT_PROMISE_TEXT,
+            "occurred_at": "2020-01-03T10:00:00Z",
+        },
+    ).json()
+    analyzed = api_client.post(
+        f"/api/messages/{message['id']}/analyze",
+        json={"business_id": business["id"], "reference_time": "2020-01-04T09:00:00+01:00"},
+    )
+    evaluated = api_client.post("/api/evaluations/run", json={"business_id": business["id"]})
+    listed = api_client.get("/api/signals", params={"business_id": business["id"], "signal_type": "OVERDUE_PAYMENT"})
+
+    assert analyzed.status_code == 200
+    assert evaluated.status_code == 200
+    assert evaluated.json()["signals_created"] == 1
+    assert listed.status_code == 200
+    assert len(listed.json()) == 1
+
+
 def _payment_commitment(session: Session, slug: str) -> tuple[Business, Commitment]:
     business = Business(name=slug, slug=slug, default_currency="NGN", timezone="Africa/Lagos")
     session.add(business)

@@ -9,6 +9,7 @@ import { recommendActions } from "@/lib/api/actions";
 import { loadSession, type MembershipBusiness } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { loadDashboardSummary, type DashboardSummary } from "@/lib/api/dashboard";
+import { evaluateBusiness } from "@/lib/api/evaluations";
 import { loadSignals, type SignalRecord } from "@/lib/api/signals";
 
 type Ready = {
@@ -46,6 +47,11 @@ export function CommandCenterLoader() {
       if (!business) {
         setState({ phase: "missing" });
         return;
+      }
+      try {
+        await evaluateBusiness(business.id);
+      } catch {
+        // A missed evaluation must not hide signals that are already open.
       }
       try {
         await recommendActions(business.id);

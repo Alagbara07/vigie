@@ -116,6 +116,8 @@ npm install
 npm run dev
 ```
 
+The production site can be installed as an app. The browser offers **Install app** when the page is served over HTTPS. The installed app opens the Command Center. API requests and sign-in stay on the network, and an offline visit shows a reconnect message.
+
 The seeded inbox can also be loaded without the demo route:
 
 ```powershell
